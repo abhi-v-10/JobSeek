@@ -45,7 +45,7 @@ user data. Your local SQLite database and media folder are not automatically mov
 ## 2. Import the Git repository into Vercel
 
 1. Sign in to Vercel, choose **Add New → Project**, and import
-   `abhi-v-10/JobSeek-Rebuild` from GitHub.
+   `abhi-v-10/JobSeek` from GitHub.
 2. Set **Root Directory** to the repository root (`./`), **not** `frontend`.
 3. Select **Other** as the framework preset. The root `vercel.json` supplies:
 

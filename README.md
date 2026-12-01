@@ -61,8 +61,8 @@ See [DEPLOYMENT.md](./DEPLOYMENT.md) for the single-project deployment, required
 Clone the repository and create the service environments:
 
 ```powershell
-git clone https://github.com/abhi-v-10/JobSeek-Rebuild.git
-cd JobSeek-Rebuild
+git clone https://github.com/abhi-v-10/JobSeek.git
+cd JobSeek
 
 cd backend
 py -m venv .venv
