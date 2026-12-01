@@ -2,6 +2,7 @@ from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.account.adapter import DefaultAccountAdapter
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseRedirect
+from django.conf import settings
 from rest_framework_simplejwt.tokens import RefreshToken
 import re
 
@@ -27,11 +28,11 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
     """
     After a successful OAuth login/signup, generate JWT tokens and
     redirect the browser to the React frontend with the tokens as
-    query-string params so the frontend can store them.
+    URL fragment params so the frontend can store them.
     """
 
     def get_connect_redirect_url(self, request, socialaccount):
-        return 'http://localhost:5173/oauth/callback'
+        return f'{settings.FRONTEND_URL}/oauth/callback'
 
     def save_user(self, request, sociallogin, form=None):
         """Ensure every OAuth user gets a username derived from their name/email."""
@@ -52,7 +53,7 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         """Called after a successful social login.  Redirect with JWT tokens."""
         user = request.user
         if not user.is_authenticated:
-            return 'http://localhost:5173/login?error=oauth_failed'
+            return f'{settings.FRONTEND_URL}/login?error=oauth_failed'
 
         from apps.users.auth import KeyRotationRefreshToken
         refresh = KeyRotationRefreshToken.for_user(user)
@@ -64,8 +65,8 @@ class SocialAccountAdapter(DefaultSocialAccountAdapter):
         Profile.objects.get_or_create(user=user)
 
         return (
-            f'http://localhost:5173/oauth/callback'
-            f'?access={access}&refresh={ref}'
+            f'{settings.FRONTEND_URL}/oauth/callback'
+            f'#access={access}&refresh={ref}'
         )
 
 
@@ -79,7 +80,7 @@ class AccountAdapter(DefaultAccountAdapter):
         """Fallback redirect for social login if it uses the account adapter."""
         user = request.user
         if not user.is_authenticated:
-            return 'http://localhost:5173/login?error=oauth_failed'
+            return f'{settings.FRONTEND_URL}/login?error=oauth_failed'
 
         from apps.users.auth import KeyRotationRefreshToken
         refresh = KeyRotationRefreshToken.for_user(user)
@@ -91,6 +92,6 @@ class AccountAdapter(DefaultAccountAdapter):
         Profile.objects.get_or_create(user=user)
 
         return (
-            f'http://localhost:5173/oauth/callback'
-            f'?access={access}&refresh={ref}'
+            f'{settings.FRONTEND_URL}/oauth/callback'
+            f'#access={access}&refresh={ref}'
         )

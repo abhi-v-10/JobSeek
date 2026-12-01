@@ -3,7 +3,7 @@ import os
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
-load_dotenv(override=True)
+load_dotenv(override=False)
 
 
 class Settings(BaseModel):
@@ -77,7 +77,7 @@ settings = Settings(
 	# openai_model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"),
 	hf_token=os.getenv("HF_TOKEN"),
 	hf_model=os.getenv("HF_MODEL", "Qwen/Qwen3-14B"),
-	django_api_base_url=os.getenv("DJANGO_API_BASE_URL"),
+	django_api_base_url=os.getenv("DJANGO_API_BASE_URL") or (f"https://{os.environ["VERCEL_URL"]}/api" if os.getenv("VERCEL_URL") else "http://127.0.0.1:8000/api"),
 	django_internal_token=os.getenv("DJANGO_INTERNAL_TOKEN"),
 	agent_mode=(os.getenv("SEEKBOT_AGENT_MODE") or "agent").strip().lower(),
 	agent_planner_enabled=_env_bool("SEEKBOT_AGENT_PLANNER", True),

@@ -41,7 +41,11 @@ SeekBot AI (FastAPI agent and tools)
 Hugging Face-compatible model endpoint
 ```
 
-The frontend currently uses the local Django API at `http://127.0.0.1:8000/api`. Django proxies chat requests to SeekBot AI, so the browser does not need to call the AI service directly.
+In development, the frontend calls Django at `http://127.0.0.1:8000/api` and SeekBot AI at `http://127.0.0.1:8001`. In the Vercel build, both use the same public origin through `/api` and `/seekbot`.
+
+## Deploy to Vercel
+
+See [DEPLOYMENT.md](./DEPLOYMENT.md) for the single-project deployment, required private storage, environment variables, database initialization, Preview checks, and rollback steps.
 
 ## Prerequisites
 
@@ -117,7 +121,7 @@ SEEKBOT_AGENT_CONFIRM_WRITES=true
 SEEKBOT_AGENT_DEBUG_PLAN=false
 ```
 
-Never commit real credentials. The frontend currently has local API URLs in its service layer and does not require a frontend `.env` file for the default development setup.
+Never commit real credentials. The frontend uses local API defaults in development; optional public URL overrides are documented in `frontend/.env.example`.
 
 ### Start the services
 
@@ -133,10 +137,10 @@ python manage.py runserver
 ```powershell
 # Terminal 2: React frontend
 cd frontend
-npm run nigga
+npm run dev
 ```
 
-`npm run nigga` is the current Vite development script defined in `frontend\package.json`.
+`npm run dev` is the Vite development script defined in `frontend\package.json`.
 
 ```powershell
 # Terminal 3: SeekBot AI

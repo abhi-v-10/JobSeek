@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm --prefix frontend ci && python -m pip install -r requirements.txt",
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{frontend/node_modules/**,backend/.venv/**,seekbot-ai/.aivenv/**,.deploy-venv/**,**/.env,**/.env.*,**/tests/**,**/tests.py,**/logs/**,**/media/**,**/*.sqlite3,.git/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/index.py" },
+    { "source": "/accounts/:path*", "destination": "/api/index.py" },
+    { "source": "/admin/:path*", "destination": "/api/index.py" },
+    { "source": "/ws/:path*", "destination": "/api/index.py" },
+    { "source": "/seekbot/:path*", "destination": "/api/index.py" },
+    { "source": "/((?!assets/|static/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Content-Type-Options", "value": "nosniff" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "X-Frame-Options", "value": "DENY" }
+    ] }
+  ]
+}

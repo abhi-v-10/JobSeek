@@ -69,7 +69,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         # Auto-parse when a new resume file is provided
         if resume_file:
             try:
-                text = extract_resume_text(instance.resume.path)
+                text = extract_resume_text(instance.resume)
                 instance.resume_text = text
                 instance.resume_last_parsed_at = timezone.now()
                 instance.resume_uploaded_at = timezone.now()

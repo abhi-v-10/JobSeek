@@ -43,7 +43,7 @@ class Command(BaseCommand):
 
         for profile in profiles:
             try:
-                text = extract_resume_text(profile.resume.path)
+                text = extract_resume_text(profile.resume)
                 profile.resume_text = text
                 profile.resume_last_parsed_at = timezone.now()
                 profile.save(update_fields=["resume_text", "resume_last_parsed_at"])

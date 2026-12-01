@@ -27,7 +27,11 @@ def extract_resume_text(file_path: str) -> str:
         ValueError: If the file cannot be opened or contains no text.
     """
     try:
-        doc = fitz.open(file_path)
+        if hasattr(file_path, 'open'):
+            with file_path.open('rb') as resume:
+                doc = fitz.open(stream=resume.read(), filetype='pdf')
+        else:
+            doc = fitz.open(file_path)
     except Exception as exc:
         logger.error("Failed to open PDF: %s — %s", file_path, exc)
         raise ValueError(f"Could not open resume file: {exc}") from exc

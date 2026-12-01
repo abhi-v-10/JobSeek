@@ -38,7 +38,7 @@ def get_title(payload: dict):
 
 
 @router.post("/", response_model=ChatResponse)
-async def chat(
+def chat(
     session_id: str = Form(...),
     message: str = Form(...),
     file: Optional[UploadFile] = File(None),
@@ -62,7 +62,7 @@ async def chat(
     image_base64: Optional[str] = None
 
     if file:
-        content = await file.read()
+        content = file.file.read()
         ext = (file.filename or "").lower().split(".")[-1]
         if ext in ("jpg", "jpeg", "png", "webp"):
             image_base64 = encode_image(content)

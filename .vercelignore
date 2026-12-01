@@ -1,0 +1,12 @@
+.git
+**/.env
+**/.env.*
+**/.venv
+**/.aivenv
+.deploy-venv
+**/node_modules
+**/__pycache__
+**/*.sqlite3
+**/media
+**/logs
+PROJECT_DOCUMENTATION.md

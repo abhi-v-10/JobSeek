@@ -1,7 +1,7 @@
-import React from 'react';
+import { BACKEND_ORIGIN } from "../../lib/config";
 import styled from 'styled-components';
 
-const GOOGLE_OAUTH_URL = 'http://localhost:8000/accounts/google/login/';
+const GOOGLE_OAUTH_URL = `${BACKEND_ORIGIN}/accounts/google/login/`;
 
 const GoogleButton = () => {
   const handleGoogleLogin = () => {

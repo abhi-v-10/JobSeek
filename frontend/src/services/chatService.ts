@@ -1,3 +1,4 @@
+import { API_BASE_URL, AI_BASE_URL } from "../lib/config";
 import { logout } from "../utils/authUtils";
 
 // ── Structured job data returned by the search tool ───────────────────────────
@@ -105,8 +106,8 @@ export interface SendMessageResponse {
 }
 
 // ── Internal helpers ───────────────────────────────────────────────────────────
-const DJANGO_BASE = "http://127.0.0.1:8000/api";
-const FASTAPI_BASE = "http://127.0.0.1:8001";
+const DJANGO_BASE = API_BASE_URL;
+const FASTAPI_BASE = AI_BASE_URL;
 
 function getAuthHeaders(): Record<string, string> {
   const token = localStorage.getItem("access_token");
@@ -187,9 +188,9 @@ export const chatService = {
 
   /** Generate an AI title for a chat session based on the first message. */
   async generateTitle(message: string): Promise<string> {
-    const response = await fetch(`${FASTAPI_BASE}/chat/title`, {
+    const response = await authFetch(`${FASTAPI_BASE}/chat/title`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: getAuthHeaders(),
       body: JSON.stringify({ message }),
     });
     if (!response.ok) return message.slice(0, 30);

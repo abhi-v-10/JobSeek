@@ -82,7 +82,7 @@ const Dashboard = () => {
         <div className="flex flex-col items-center justify-center py-6 px-4 border border-dashed border-zinc-300 dark:border-zinc-700 rounded-xl bg-zinc-50 dark:bg-zinc-900/50">
           <p className="text-zinc-500 dark:text-zinc-400 mb-3 text-center text-sm">{emptyMessage}</p>
           <div className="w-full max-w-[140px]">
-            <Button size="sm" onClick={() => navigate('/jobs')}>Find jobs</Button>
+            <Button onClick={() => navigate('/jobs')}>Find jobs</Button>
           </div>
         </div>
       );

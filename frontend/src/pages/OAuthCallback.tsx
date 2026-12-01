@@ -1,21 +1,26 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 /**
- * This page receives the JWT tokens from the Django backend via URL query
- * params after a successful OAuth (Google/GitHub) login, saves them to
+ * This page receives the JWT tokens from the Django backend via a URL
+ * fragment after a successful OAuth (Google/GitHub) login, saves them to
  * localStorage, and redirects to the dashboard.
  *
- * URL: /oauth/callback?access=<access_token>&refresh=<refresh_token>
+ * URL: /oauth/callback#access=<access_token>&refresh=<refresh_token>
  */
 const OAuthCallback = () => {
   const navigate = useNavigate();
+  const processed = useRef(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    if (processed.current) return;
+    processed.current = true;
+    const params = new URLSearchParams(window.location.hash.slice(1) || window.location.search);
     const access = params.get('access');
     const refresh = params.get('refresh');
     const error = params.get('error');
+
+    window.history.replaceState(null, '', window.location.pathname);
 
     if (error || !access) {
       navigate('/login?error=oauth_failed');
@@ -27,7 +32,7 @@ const OAuthCallback = () => {
       localStorage.setItem('refresh_token', refresh);
     }
 
-    navigate('/dashboard');
+    navigate('/dashboard', { replace: true });
   }, [navigate]);
 
   return (

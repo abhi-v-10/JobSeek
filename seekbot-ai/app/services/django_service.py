@@ -1,3 +1,4 @@
+import os
 import requests
 from app.core.config import DJANGO_API_BASE_URL
 
@@ -8,6 +9,8 @@ def get_session_messages(session_id: str, auth_token: str = None):
     """
     url = f"{DJANGO_API_BASE_URL}/chat/sessions/{session_id}/messages/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     response = requests.get(url, headers=headers, timeout=10)
     if not response.ok:
@@ -29,6 +32,8 @@ def save_message(
     """
     url = f"{DJANGO_API_BASE_URL}/chat/sessions/{session_id}/messages/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     payload = {
         "role": role,
@@ -50,6 +55,8 @@ def fetch_user_resume(auth_token: str = None) -> dict:
     """
     url = f"{DJANGO_API_BASE_URL}/users/me/resume/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -73,6 +80,8 @@ def fetch_user_profile(auth_token: str = None) -> dict:
     """
     url = f"{DJANGO_API_BASE_URL}/users/profile/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -91,6 +100,8 @@ def fetch_application_dashboard(auth_token: str = None) -> dict:
     """
     url = f"{DJANGO_API_BASE_URL}/applications/dashboard/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -109,6 +120,8 @@ def fetch_application_analytics(auth_token: str = None) -> dict:
     """
     url = f"{DJANGO_API_BASE_URL}/applications/analytics/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -127,6 +140,8 @@ def fetch_upcoming_interviews(auth_token: str = None) -> dict:
     """
     url = f"{DJANGO_API_BASE_URL}/applications/upcoming-interviews/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -176,6 +191,8 @@ def add_user_skill(
 
     url = f"{DJANGO_API_BASE_URL}/users/skills/"
     headers = {"Authorization": auth_token} if auth_token else {}
+    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
     payload = {"name": str(name).strip()[:100], "category": safe_category}
 
     try:

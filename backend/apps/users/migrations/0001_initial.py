@@ -35,7 +35,7 @@ class Migration(migrations.Migration):
             ],
             options={
                 'db_table': 'auth_user',
-                'managed': 'test' in sys.argv or 'test_coverage' in sys.argv,
+                'managed': True,
             },
             managers=[
                 ('objects', django.contrib.auth.models.UserManager()),

@@ -1,3 +1,4 @@
+from django.db import models
 import json
 from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
@@ -12,6 +13,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         self.conversation_id = self.scope['url_route']['kwargs']['conversation_id']
         self.room_group_name = f'chat_{self.conversation_id}'
 
+        if self.scope['user'].is_anonymous or not await self.is_participant():
+            await self.close(code=4403)
+            return
+
         # Join room group
         await self.channel_layer.group_add(
             self.room_group_name,
@@ -22,10 +27,8 @@ class ChatConsumer(AsyncWebsocketConsumer):
 
     async def disconnect(self, close_code):
         # Leave room group
-        await self.channel_layer.group_discard(
-            self.room_group_name,
-            self.channel_name
-        )
+        if hasattr(self, 'channel_name'):
+            await self.channel_layer.group_discard(self.room_group_name, self.channel_name)
 
     # Receive message from WebSocket
     async def receive(self, text_data):
@@ -47,7 +50,7 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 self.room_group_name,
                 {
                     'type': 'chat_message',
-                    'message': MessageSerializer(message_obj).data
+                    'message': message_obj
                 }
             )
         
@@ -91,6 +94,12 @@ class ChatConsumer(AsyncWebsocketConsumer):
         }))
 
     @database_sync_to_async
+    def is_participant(self):
+        return Conversation.objects.filter(
+            id=self.conversation_id,
+        ).filter(models.Q(participant_1=self.scope['user']) | models.Q(participant_2=self.scope['user'])).exists()
+
+    @database_sync_to_async
     def save_message(self, sender_id, conversation_id, content):
         sender = User.objects.get(id=sender_id)
         conversation = Conversation.objects.get(id=conversation_id)
@@ -107,4 +116,4 @@ class ChatConsumer(AsyncWebsocketConsumer):
             receiver=receiver,
             content=content
         )
-        return message
+        return MessageSerializer(message).data

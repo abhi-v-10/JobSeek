@@ -1,3 +1,4 @@
+import { mediaUrl } from "../lib/config";
 import React, { useState, useEffect, useRef } from 'react';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import Button from '../components/ui/Button';
@@ -59,7 +60,7 @@ const Resume = () => {
     setIsLoading(true);
     try {
       // Send null to clear the resume field
-      const response = await api.patch('/users/profile/', { resume: null });
+      await api.patch('/users/profile/', { resume: null });
       
       setExistingResume(null);
       setResumeUploadedAt(null);
@@ -213,7 +214,7 @@ const Resume = () => {
                     
                     <div className="flex gap-3 w-full max-w-[280px]">
                       <a 
-                        href={existingResume.startsWith('http') ? existingResume : `http://127.0.0.1:8000${existingResume}`} 
+                        href={mediaUrl(existingResume)}
                         target="_blank" 
                         rel="noreferrer"
                         className="flex-1 inline-flex items-center justify-center px-4 py-2 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-sm font-medium rounded-lg hover:bg-zinc-800 dark:hover:bg-white/90 transition-colors"

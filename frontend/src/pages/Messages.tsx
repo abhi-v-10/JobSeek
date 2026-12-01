@@ -1,3 +1,4 @@
+import { mediaUrl, chatSocketUrl } from "../lib/config";
 import React, { useState, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
@@ -5,6 +6,14 @@ import { messagesService } from '../services/messages';
 import type { Conversation, Message } from '../services/messages';
 import { Send, User, Briefcase, Search, MessageSquare, ArrowLeft, Paperclip, X, FileText } from 'lucide-react';
 import api from '../lib/axios';
+
+function json_parse_safe(str: string) {
+  try {
+    return JSON.parse(str);
+  } catch {
+    return null;
+  }
+};
 
 const Messages = () => {
   const [searchParams] = useSearchParams();
@@ -19,7 +28,7 @@ const Messages = () => {
   
   const socketRef = useRef<WebSocket | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showMobileList, setShowMobileList] = useState(true);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -29,7 +38,7 @@ const Messages = () => {
   const getAvatarUrl = (url: string | undefined | null) => {
     if (!url) return null;
     if (url.startsWith('http')) return url;
-    return `http://127.0.0.1:8000${url.startsWith('/') ? '' : '/'}${url}`;
+    return mediaUrl(url);
   };
 
   // Auto-scroll to bottom
@@ -102,71 +111,76 @@ const Messages = () => {
     };
     fetchMsgs();
 
-    // Establish WebSocket connection with Token
-    const token = localStorage.getItem('access_token');
-    const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
-    const wsUrl = `${protocol}://127.0.0.1:8000/ws/chat/${selectedConv.id}/?token=${token}`;
+    let disposed = false;
+    let retryTimer: ReturnType<typeof setTimeout>;
+    let retries = 0;
+    const connect = () => {
+      if (disposed) return;
+      // Establish WebSocket connection with Token
+      const token = localStorage.getItem('access_token');
+      const wsUrl = chatSocketUrl(selectedConv.id, token);
     
-    const socket = new WebSocket(wsUrl);
-    socketRef.current = socket;
+      const socket = new WebSocket(wsUrl);
+      socketRef.current = socket;
 
-    socket.onopen = () => {
-      console.log("WebSocket Connected");
-    };
+      socket.onopen = () => {
+        retries = 0;
+        fetchMsgs();
+      };
 
-    socket.onmessage = (event) => {
-      const data = json_parse_safe(event.data);
-      if (!data) return;
+      socket.onmessage = (event) => {
+        const data = json_parse_safe(event.data);
+        if (!data) return;
 
-      if (data.type === 'chat_message') {
-        const msg = data.message;
-        
-        // If message is for CURRENT selected conversation
-        if (msg.conversation === selectedConv.id) {
-          setMessages(prev => {
-            if (prev.some(m => m.id === msg.id)) return prev;
-            return [...prev, msg];
-          });
-          setIsOtherTyping(false);
-          
-          // Also update the conversation preview in the list
-          setConversations(prev => prev.map(c => 
-            c.id === msg.conversation 
-              ? { ...c, last_message: msg, unread_count: 0 } 
-              : c
-          ));
-        } else {
-          // Message for a DIFFERENT conversation
-          setConversations(prev => prev.map(c => 
-            c.id === msg.conversation 
-              ? { ...c, last_message: msg, unread_count: (c.unread_count || 0) + 1 } 
-              : c
-          ));
+        if (data.type === 'chat_message') {
+          const msg = data.message;
+
+          // If message is for CURRENT selected conversation
+          if (msg.conversation === selectedConv.id) {
+            setMessages(prev => {
+              if (prev.some(m => m.id === msg.id)) return prev;
+              return [...prev, msg];
+            });
+            setIsOtherTyping(false);
+
+            // Also update the conversation preview in the list
+            setConversations(prev => prev.map(c =>
+              c.id === msg.conversation
+                ? { ...c, last_message: msg, unread_count: 0 }
+                : c
+            ));
+          } else {
+            // Message for a DIFFERENT conversation
+            setConversations(prev => prev.map(c =>
+              c.id === msg.conversation
+                ? { ...c, last_message: msg, unread_count: (c.unread_count || 0) + 1 }
+                : c
+            ));
+          }
+        } else if (data.type === 'typing') {
+          if (Number(data.sender_id) !== Number(currentUserId)) {
+            setIsOtherTyping(data.is_typing);
+          }
         }
-      } else if (data.type === 'typing') {
-        if (Number(data.sender_id) !== Number(currentUserId)) {
-          setIsOtherTyping(data.is_typing);
-        }
-      }
-    };
+      };
 
-    socket.onclose = (e) => {
-      console.log("WebSocket Closed", e);
+      socket.onclose = (e) => {
+        if (!disposed && e.code !== 4403 && e.code !== 1008) {
+          retryTimer = setTimeout(connect, Math.min(1000 * 2 ** retries++, 30000));
+        }
+      };
     };
+    connect();
 
     return () => {
-      socket.close();
+      disposed = true;
+      clearTimeout(retryTimer);
+      socketRef.current?.close();
       socketRef.current = null;
     };
   }, [selectedConv, currentUserId]);
 
-  const json_parse_safe = (str: string) => {
-    try {
-      return JSON.parse(str);
-    } catch (e) {
-      return null;
-    }
-  };
+
 
   const handleTyping = () => {
     if (socketRef.current?.readyState === WebSocket.OPEN) {
@@ -230,7 +244,7 @@ const Messages = () => {
     const jobTitle = conv.job.position || conv.job.work || 'Job';
     const isCurrentUserPoster = currentUserId === conv.job.posted_by;
     const role = isCurrentUserPoster ? 'Applicant' : 'Recruiter';
-    return `${jobTitle} • ${role}`;
+    return `${jobTitle} â€¢ ${role}`;
   };
 
   const formatDate = (dateStr: string) => {
@@ -300,7 +314,7 @@ const Messages = () => {
                           </p>
                           <div className="flex justify-between items-center">
                              <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate pr-2">
-                               {conv.last_message ? (conv.last_message.content || (conv.last_message.attachment ? '📎 Attachment' : '')) : 'No messages yet'}
+                               {conv.last_message ? (conv.last_message.content || (conv.last_message.attachment ? 'ðŸ“Ž Attachment' : '')) : 'No messages yet'}
                              </p>
                              {conv.unread_count > 0 && (
                                <span className="w-5 h-5 bg-blue-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center shrink-0 shadow-sm">

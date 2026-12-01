@@ -1,3 +1,4 @@
+import { mediaUrl } from "../lib/config";
 import React, { useState, useEffect, useRef } from 'react';
 import ProtectedRoute from '../components/auth/ProtectedRoute';
 import Input from '../components/ui/Input';
@@ -5,7 +6,7 @@ import Button from '../components/ui/Button';
 import ForgotPasswordModal from '../components/auth/ForgotPasswordModal';
 import api from '../lib/axios';
 import { TECHNICAL_SKILLS, LANGUAGES } from '../constants/skills';
-import { Shield, Key, Mail, Fingerprint } from 'lucide-react';
+import { Shield, Key, Fingerprint } from 'lucide-react';
 
 const ProfileSettings = () => {
   const [activeTab, setActiveTab] = useState<'profile' | 'skills' | 'security'>('profile');
@@ -324,13 +325,7 @@ const ProfileSettings = () => {
                       <img src={URL.createObjectURL(profilePic)} alt="New Profile" className="w-24 h-24 rounded-full object-cover border-2 border-zinc-200 dark:border-zinc-700" />
                     ) : existingProfilePic ? (
                       <img 
-                        src={
-                          existingProfilePic.startsWith('http') 
-                            ? existingProfilePic 
-                            : existingProfilePic.startsWith('/media/')
-                              ? `http://127.0.0.1:8000${existingProfilePic}`
-                              : `http://127.0.0.1:8000/media/${existingProfilePic.startsWith('/') ? existingProfilePic.substring(1) : existingProfilePic}`
-                        } 
+                        src={mediaUrl(existingProfilePic)}
                         alt="Profile" 
                         className="w-24 h-24 rounded-full object-cover border-2 border-zinc-200 dark:border-zinc-700" 
                       />

@@ -3,7 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": { "node": "24.x" },
   "scripts": {
+    "dev": "vite",
     "nigga": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",

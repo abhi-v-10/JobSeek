@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { mediaUrl } from "../../lib/config";
+import { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Briefcase, MessageSquare, Bot, PlusCircle, Search, LogIn, LogOut, LayoutDashboard, User, Settings, FileText, List, X } from 'lucide-react';
 import api from '../../lib/axios';
@@ -104,14 +105,8 @@ const Navbar = () => {
                 >
                   {profile?.profile_picture ? (
                     <img 
-                      src={
-                        profile.profile_picture.startsWith('http') 
-                          ? profile.profile_picture 
-                          : profile.profile_picture.startsWith('/media/')
-                            ? `http://127.0.0.1:8000${profile.profile_picture}`
-                            : `http://127.0.0.1:8000/media/${profile.profile_picture.startsWith('/') ? profile.profile_picture.substring(1) : profile.profile_picture}`
-                      } 
-                      alt="Profile" 
+                      src={mediaUrl(profile.profile_picture)}
+                        alt="Profile"
                       className="w-5 h-5 rounded-full object-cover" 
                     />
                   ) : (

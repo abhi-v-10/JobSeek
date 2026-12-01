@@ -23,7 +23,7 @@ class User(AbstractUser):
 
     class Meta:
         db_table = "auth_user"
-        managed = "test" in sys.argv or "test_coverage" in sys.argv
+        managed = True
 
 
 class Profile(models.Model):

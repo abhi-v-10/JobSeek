@@ -64,9 +64,9 @@ JobSeek Platform
     # Attach resume if it exists
     if applicant.profile.resume:
         try:
-            resume_path = applicant.profile.resume.path
-            if os.path.exists(resume_path):
-                email.attach_file(resume_path)
+            resume = applicant.profile.resume
+            with resume.open("rb") as content:
+                email.attach(os.path.basename(resume.name), content.read(), "application/pdf")
         except Exception as e:
             print(f"Error attaching resume: {e}")
             

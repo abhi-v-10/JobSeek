@@ -1,0 +1,13 @@
+# One compatible runtime for the combined Django/FastAPI Vercel function.
+-c requirements.lock
+-r backend/django_requirements.txt
+openai==1.61.1
+fastapi==0.136.1
+python-multipart==0.0.20
+pydantic==2.13.3
+uvicorn==0.46.0
+dj-database-url==3.0.1
+psycopg[binary]==3.2.10
+channels-redis==4.3.0
+django-storages[s3]==1.14.6
+huggingface-hub==1.20.1

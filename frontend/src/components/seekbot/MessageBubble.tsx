@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect } from "react";
 import { Bot } from "lucide-react";
 import ThinkingIndicator from "./ThinkingIndicator";
 
@@ -25,7 +25,7 @@ function useTypewriter(text: string, enabled: boolean, speed: number = 5) {
     setDisplayedText("");
     let i = 0;
     const interval = setInterval(() => {
-      setDisplayedText((prev) => text.slice(0, i));
+      setDisplayedText(text.slice(0, i));
       i++;
       if (i > text.length) {
         clearInterval(interval);
@@ -134,7 +134,6 @@ const MessageBubble: React.FC<MessageBubbleProps> = ({
   role,
   content,
   isLoading = false,
-  messageType,
   isLast = false,
   skipAnimation = false,
 }) => {

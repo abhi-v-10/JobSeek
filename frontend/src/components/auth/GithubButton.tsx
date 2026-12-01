@@ -1,6 +1,6 @@
-import React from 'react';
+import { BACKEND_ORIGIN } from "../../lib/config";
 
-const GITHUB_OAUTH_URL = 'http://localhost:8000/accounts/github/login/';
+const GITHUB_OAUTH_URL = `${BACKEND_ORIGIN}/accounts/github/login/`;
 
 const GithubButton = () => {
   const handleGithubLogin = () => {
