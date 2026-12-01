@@ -10,19 +10,26 @@
       "excludeFiles": "{frontend/node_modules/**,backend/.venv/**,seekbot-ai/.aivenv/**,.deploy-venv/**,.vercel-build-venv/**,**/.env,**/.env.*,**/tests/**,**/tests.py,**/logs/**,**/media/**,**/*.sqlite3,.git/**}"
     }
   },
-  "rewrites": [
-    { "source": "/api/:path*", "destination": "/api/index.py" },
-    { "source": "/accounts/:path*", "destination": "/api/index.py" },
-    { "source": "/admin/:path*", "destination": "/api/index.py" },
-    { "source": "/ws/:path*", "destination": "/api/index.py" },
-    { "source": "/seekbot/:path*", "destination": "/api/index.py" },
-    { "source": "/((?!assets/|static/).*)", "destination": "/index.html" }
-  ],
-  "headers": [
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "Referrer-Policy", "value": "no-referrer" },
-      { "key": "X-Frame-Options", "value": "DENY" }
-    ] }
+  "routes": [
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "no-referrer",
+        "X-Frame-Options": "DENY"
+      },
+      "continue": true
+    },
+    {
+      "src": "/(api|accounts|admin|ws|seekbot)(/.*)?",
+      "dest": "/api/index.py"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
+    }
   ]
 }
