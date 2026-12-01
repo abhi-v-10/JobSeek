@@ -2,6 +2,9 @@
 
 For a no-card setup without AWS, start with [FREE_DEPLOYMENT.md](FREE_DEPLOYMENT.md).
 
+This repository is already deployed. See [live deployment status](#live-deployment-status-1-december-2026)
+before following the setup instructions; do not recreate the configured services.
+
 The React frontend, Django API, and SeekBot AI share one Vercel project and domain.
 Vercel serves `frontend/dist` and routes `/api/`, `/accounts/`, `/admin/`, `/ws/`,
 and `/seekbot/` to `api/index.py`. Python 3.13 and Node 24 are configured.
@@ -195,7 +198,44 @@ For future changes: use a branch → run checks → push → test Preview → re
 Do not force-push main. Rotate exposed secrets at their providers immediately;
 rewriting Git history requires separate coordination.
 
-## Local verification before this handoff
+## Live deployment status (1 December 2026)
+
+Production is available at https://jobseek-topaz.vercel.app. It serves the frontend,
+Django, WebSockets, and SeekBot from one Vercel project. Supabase Free provides
+PostgreSQL and private uploads; Upstash Free provides TLS Redis. No AWS account,
+paid plan, or payment method was added.
+
+The deployed source is on `codex/vercel-deployment`; `main` was left unchanged.
+Production variables are already configured in Vercel. In particular,
+`DJANGO_API_BASE_URL=https://jobseek-topaz.vercel.app/api` targets the public
+production domain because Vercel protects unique deployment URLs. Django JWT
+authorization still applies. Keep staging pointed at its own backend and data.
+
+Live checks passed for database migrations in the private `jobseek` schema,
+Redis Channels delivery over TLS, and private storage upload/read/signed download
+with unsigned access denied. The temporary storage probe was removed. Live HTTP
+checks passed registration, password login, profile read/update, authenticated
+message history, and two-user WebSocket delivery. Anonymous and unrelated-user
+socket connections were denied; all temporary accounts and records were removed.
+
+SeekBot's authenticated turn and user/assistant message persistence passed, but
+actual model inference is blocked: Hugging Face returned **402 Payment Required**
+and requested prepaid credits or PRO. No credits, subscription, or payment method
+were added. Its generic fallback reply is not a successful model response. A
+working free inference provider is needed before advertising AI-generated replies.
+
+OAuth provider credentials, SMTP delivery, resume/application workflows, and
+WebSocket reconnect beyond five minutes still require feature-specific testing.
+Free provider quotas and idle-project pausing apply. These checks do not establish
+that every product feature is ready for real users.
+
+For the next release, push a reviewed branch and create a deployment with the
+correct environment. Wait for READY, verify its routes, then use Vercel's Promote
+to Production control. Keep the previous healthy deployment for rollback. Never
+attach Production secrets to a shared Preview or rerun database initialization
+against a different database by accident.
+
+## Local verification
 
 - The frontend production build passed after fixing TypeScript build blockers.
 - Compatible npm security updates completed with zero reported vulnerabilities.
@@ -208,8 +248,8 @@ rewriting Git history requires separate coordination.
   is disabled until domain ownership and long-term HTTPS policy are settled.
 - Repository-wide frontend lint still reports failures in existing UI code; it is
   not part of the Vercel build. The production build does not skip TypeScript checks.
-- A real Vercel deployment, PostgreSQL/Redis/S3 integration, OAuth, model inference,
-  email delivery, and deployed WebSocket reconnect remain to be tested in Preview.
+- Cloud and live HTTP verification are recorded above. OAuth, email delivery, and
+  extended deployed WebSocket reconnect have not been verified.
 
 ## References
 

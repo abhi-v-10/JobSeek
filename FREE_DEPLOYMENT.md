@@ -60,8 +60,9 @@ connections consume Redis commands, so this is a small demo deployment, not an
 unlimited service. Model inference also has a separate free quota; a hosting plan
 does not make Hugging Face model calls unlimited or guarantee access to a model.
 
-No paid subscription is required by this plan. Live provider compatibility and
-account eligibility must still be verified after sign-in. Keep Preview isolated
+No paid subscription was selected. The live database, Redis messaging, and private
+storage checks passed; see DEPLOYMENT.md for the current verification status.
+Keep Preview isolated
 from production data; Supabase allows only two active Free projects and Upstash
 allows one Free Redis database per account. The deployment configuration separates
 Preview/Production Redis keys automatically; set `REDIS_KEY_PREFIX` if you need a
