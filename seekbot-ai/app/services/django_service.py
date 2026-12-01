@@ -1,6 +1,21 @@
 import os
 import requests
 from app.core.config import DJANGO_API_BASE_URL
+from urllib.parse import urlparse
+
+
+def _auth_headers(auth_token=None):
+    headers = {"Authorization": auth_token} if auth_token else {}
+    own_hosts = {os.getenv("VERCEL_URL"), os.getenv("VERCEL_PROJECT_PRODUCTION_URL")}
+    if os.getenv("FRONTEND_URL"):
+        own_hosts.add(urlparse(os.environ["FRONTEND_URL"]).hostname)
+    if urlparse(DJANGO_API_BASE_URL).hostname in own_hosts - {None}:
+        if os.getenv("VERCEL_OIDC_TOKEN"):
+            headers["x-vercel-trusted-oidc-idp-token"] = os.environ["VERCEL_OIDC_TOKEN"]
+        if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
+            headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    return headers
+
 
 
 def get_session_messages(session_id: str, auth_token: str = None):
@@ -8,9 +23,7 @@ def get_session_messages(session_id: str, auth_token: str = None):
     Retrieve all messages for a session from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/chat/sessions/{session_id}/messages/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     response = requests.get(url, headers=headers, timeout=10)
     if not response.ok:
@@ -31,9 +44,7 @@ def save_message(
     Save a message to a session in Django.
     """
     url = f"{DJANGO_API_BASE_URL}/chat/sessions/{session_id}/messages/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     payload = {
         "role": role,
@@ -54,9 +65,7 @@ def fetch_user_resume(auth_token: str = None) -> dict:
     Fetch the authenticated user's parsed resume from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/users/me/resume/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -79,9 +88,7 @@ def fetch_user_profile(auth_token: str = None) -> dict:
     Fetch the authenticated user's full profile from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/users/profile/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -99,9 +106,7 @@ def fetch_application_dashboard(auth_token: str = None) -> dict:
     Fetch the authenticated user's application dashboard data from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/applications/dashboard/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -119,9 +124,7 @@ def fetch_application_analytics(auth_token: str = None) -> dict:
     Fetch the authenticated user's application analytics data from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/applications/analytics/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -139,9 +142,7 @@ def fetch_upcoming_interviews(auth_token: str = None) -> dict:
     Fetch the authenticated user's upcoming interviews from Django.
     """
     url = f"{DJANGO_API_BASE_URL}/applications/upcoming-interviews/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
 
     try:
         response = requests.get(url, headers=headers, timeout=10)
@@ -190,9 +191,7 @@ def add_user_skill(
     safe_category = category if category in {"technical", "language", "other"} else "technical"
 
     url = f"{DJANGO_API_BASE_URL}/users/skills/"
-    headers = {"Authorization": auth_token} if auth_token else {}
-    if os.getenv("VERCEL_AUTOMATION_BYPASS_SECRET"):
-        headers["x-vercel-protection-bypass"] = os.environ["VERCEL_AUTOMATION_BYPASS_SECRET"]
+    headers = _auth_headers(auth_token)
     payload = {"name": str(name).strip()[:100], "category": safe_category}
 
     try:

@@ -65,6 +65,16 @@ with override_settings(CACHES={'default': {'BACKEND': 'django.core.cache.backend
     asyncio.run(rate_limit())
 print('PASS: per-user AI budget rejects the eleventh request in a minute')
 
+from app.services import django_service
+with patch.dict(os.environ, {'VERCEL_URL': 'own-deployment.vercel.app', 'VERCEL_OIDC_TOKEN': 'dummy-token'}):
+    with patch.object(django_service, 'DJANGO_API_BASE_URL', 'https://own-deployment.vercel.app/api'):
+        headers = django_service._auth_headers('Bearer user-token')
+        assert headers['Authorization'] == 'Bearer user-token'
+        assert headers['x-vercel-trusted-oidc-idp-token'] == 'dummy-token'
+    with patch.object(django_service, 'DJANGO_API_BASE_URL', 'https://external.example/api'):
+        assert 'x-vercel-trusted-oidc-idp-token' not in django_service._auth_headers()
+print('PASS: deployment identity is sent only to the configured app hosts')
+
 # Verify ordinary migrate (not just Django's test runner) creates auth_user.
 with tempfile.TemporaryDirectory() as temporary:
     connections.close_all()
