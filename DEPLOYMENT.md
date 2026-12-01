@@ -53,7 +53,7 @@ user data. Your local SQLite database and media folder are not automatically mov
 
    | Setting | Value |
    | --- | --- |
-   | Install | `npm --prefix frontend ci && python -m pip install -r requirements.txt` |
+   | Install | `npm --prefix frontend ci && uv venv .vercel-build-venv --python 3.13 && uv pip install --python .vercel-build-venv/bin/python -r requirements.txt` |
    | Build | `npm run build` |
    | Output | `frontend/dist` |
    | Node | 24.x |
@@ -108,7 +108,10 @@ the frontend uses `frontend/package-lock.json`. Do not bypass them during deploy
 
 ## 4. Initialize the new database explicitly
 
-Migrations do **not** run in builds or on HTTP requests. This prevents parallel
+Migrations do **not** run in builds or on HTTP requests.
+Set `VERIFY_DEPLOYMENT_SERVICES=1` for an explicit cloud verification build: it
+checks the migrated database, Redis Channels, and a temporary private storage
+object, then deletes that object. Remove the flag after successful verification. This prevents parallel
 Preview builds from changing a shared schema.
 
 From `C:\job-seek`, create an ignored file `.env.production.local` from the example

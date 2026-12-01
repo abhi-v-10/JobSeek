@@ -1,13 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "npm --prefix frontend ci && python -m pip install -r requirements.txt",
+  "installCommand": "npm --prefix frontend ci && uv venv .vercel-build-venv --python 3.13 && uv pip install --python .vercel-build-venv/bin/python -r requirements.txt",
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
     "api/index.py": {
       "maxDuration": 300,
-      "excludeFiles": "{frontend/node_modules/**,backend/.venv/**,seekbot-ai/.aivenv/**,.deploy-venv/**,**/.env,**/.env.*,**/tests/**,**/tests.py,**/logs/**,**/media/**,**/*.sqlite3,.git/**}"
+      "excludeFiles": "{frontend/node_modules/**,backend/.venv/**,seekbot-ai/.aivenv/**,.deploy-venv/**,.vercel-build-venv/**,**/.env,**/.env.*,**/tests/**,**/tests.py,**/logs/**,**/media/**,**/*.sqlite3,.git/**}"
     }
   },
   "rewrites": [

@@ -93,6 +93,7 @@ start-dev.bat
 # --- Misc ---
 .vercel/
 .deploy-venv/
+.vercel-build-venv/
 tmp/
 temp/
 *.tmp

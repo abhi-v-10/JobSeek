@@ -4,6 +4,7 @@
 **/.venv
 **/.aivenv
 .deploy-venv
+.vercel-build-venv
 **/node_modules
 **/__pycache__
 **/*.sqlite3
