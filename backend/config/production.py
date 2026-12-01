@@ -2,6 +2,7 @@
 from .settings import *  # noqa: F403
 from django.core.exceptions import ImproperlyConfigured
 import dj_database_url
+import re
 
 
 def required(name):
@@ -31,10 +32,20 @@ LOGIN_REDIRECT_URL = f'{FRONTEND_URL}/dashboard'
 DATABASES = {'default': dj_database_url.parse(required('DATABASE_URL'), conn_max_age=0, ssl_require=True)}
 if DATABASES['default']['ENGINE'] != 'django.db.backends.postgresql':
     raise ImproperlyConfigured('Production requires PostgreSQL')
+DJANGO_DB_SCHEMA = os.getenv('DJANGO_DB_SCHEMA', 'public')
+if not re.fullmatch(r'[a-z_][a-z0-9_]*', DJANGO_DB_SCHEMA):
+    raise ImproperlyConfigured('DJANGO_DB_SCHEMA must be a simple lowercase schema name')
+if DJANGO_DB_SCHEMA != 'public':
+    DATABASES['default'].setdefault('OPTIONS', {})['options'] = f'-c search_path={DJANGO_DB_SCHEMA},public'
 CHANNEL_LAYERS = {'default': {
     'BACKEND': 'channels_redis.core.RedisChannelLayer',
     'CONFIG': {'hosts': [required('REDIS_URL')]},
 }}
+REDIS_KEY_PREFIX = os.getenv('REDIS_KEY_PREFIX') or (
+    f"jobseek-preview:{os.getenv('VERCEL_URL', 'local')}"
+    if os.getenv('VERCEL_ENV') == 'preview' else 'jobseek-production'
+)
+CHANNEL_LAYERS['default']['CONFIG']['prefix'] = REDIS_KEY_PREFIX
 STORAGES = {
     'default': {
         'BACKEND': 'storages.backends.s3.S3Storage',
@@ -44,6 +55,8 @@ STORAGES = {
             'secret_key': required('AWS_SECRET_ACCESS_KEY'),
             'region_name': required('AWS_S3_REGION_NAME'),
             'endpoint_url': os.getenv('AWS_S3_ENDPOINT_URL') or None,
+            'addressing_style': os.getenv('AWS_S3_ADDRESSING_STYLE', 'auto'),
+            'signature_version': 's3v4',
             'default_acl': None,
             'querystring_auth': True,
             'querystring_expire': 900,
@@ -69,4 +82,5 @@ REST_FRAMEWORK = {**REST_FRAMEWORK, 'DEFAULT_THROTTLE_CLASSES': [
     'rest_framework.throttling.AnonRateThrottle',
     'rest_framework.throttling.UserRateThrottle',
 ], 'DEFAULT_THROTTLE_RATES': {'anon': '30/minute', 'user': '120/minute'}}
-CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache', 'LOCATION': required('REDIS_URL')}}
+CACHES = {'default': {'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+    'LOCATION': required('REDIS_URL'), 'KEY_PREFIX': REDIS_KEY_PREFIX}}

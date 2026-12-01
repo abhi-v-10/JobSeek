@@ -21,6 +21,8 @@ os.environ.update({
     'AWS_STORAGE_BUCKET_NAME': 'isolated-private-bucket',
     'AWS_ACCESS_KEY_ID': 'test', 'AWS_SECRET_ACCESS_KEY': 'test',
     'AWS_S3_REGION_NAME': 'ap-south-1', 'HF_TOKEN': 'test-only',
+    'DJANGO_DB_SCHEMA': 'jobseek', 'AWS_S3_ADDRESSING_STYLE': 'path',
+    'AWS_S3_ENDPOINT_URL': 'https://test-ref.storage.supabase.co/storage/v1/s3',
 })
 entry = importlib.import_module('api.index')
 from django.conf import settings
@@ -36,6 +38,12 @@ call_command('check', deploy=True)
 call_command('collectstatic', interactive=False, verbosity=0)
 assert settings.DEBUG is False
 assert settings.STORAGES['default']['OPTIONS']['querystring_auth'] is True
+assert settings.DATABASES['default']['OPTIONS']['options'] == '-c search_path=jobseek,public'
+from django.core.files.storage import default_storage
+signed_url = default_storage.url('remote.pdf')
+assert '/storage/v1/s3/isolated-private-bucket/remote.pdf' in signed_url
+assert 'X-Amz-Signature=' in signed_url
+print('PASS: private database schema and Supabase-style signed storage URLs')
 
 with TestClient(entry.app, base_url='https://jobseek.example') as client:
     assert client.get('/seekbot/health/').json()['status'] == 'ok'

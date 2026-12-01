@@ -1,5 +1,7 @@
 # Deploy all of JobSeek as one Vercel project
 
+For a no-card setup without AWS, start with [FREE_DEPLOYMENT.md](FREE_DEPLOYMENT.md).
+
 The React frontend, Django API, and SeekBot AI share one Vercel project and domain.
 Vercel serves `frontend/dist` and routes `/api/`, `/accounts/`, `/admin/`, `/ws/`,
 and `/seekbot/` to `api/index.py`. Python 3.13 and Node 24 are configured.
