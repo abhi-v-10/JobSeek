@@ -29,7 +29,7 @@ const Navbar = () => {
 
     window.addEventListener('profileUpdated', fetchProfile);
     return () => window.removeEventListener('profileUpdated', fetchProfile);
-  }, []); // Run ONLY once on mount to prevent calls on every route change
+  }, [isLoggedIn]); // Load the profile when signup or OAuth completes in this layout.
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

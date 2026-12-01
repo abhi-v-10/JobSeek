@@ -44,8 +44,15 @@ const Register = () => {
         user_type: formData.user_type
       };
 
-      await api.post('/users/register/', payload);
-      navigate('/login');
+      const response = await api.post('/users/register/', payload);
+      const tokens = response.data?.tokens;
+      if (!tokens?.access || !tokens?.refresh) {
+        setError('Your account was created, but automatic sign-in failed. Please log in.');
+        return;
+      }
+      localStorage.setItem('access_token', tokens.access);
+      localStorage.setItem('refresh_token', tokens.refresh);
+      navigate('/dashboard', { replace: true });
     } catch (err: any) {
       setError(err.response?.data?.message || err.response?.data?.error || err.response?.data?.detail || 'Registration failed. Please try again.');
     } finally {

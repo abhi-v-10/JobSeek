@@ -76,6 +76,11 @@ class AccountAdapter(DefaultAccountAdapter):
     def is_open_for_signup(self, request):
         return True
 
+    def get_signup_redirect_url(self, request):
+        # Allauth uses a separate hook for first-time social signups. Both paths
+        # must hand JWTs to React, which cannot use the Django session cookie.
+        return self.get_login_redirect_url(request)
+
     def get_login_redirect_url(self, request):
         """Fallback redirect for social login if it uses the account adapter."""
         user = request.user

@@ -119,8 +119,8 @@ FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:5173').rstrip('/')
 SOCIALACCOUNT_PROVIDERS = {
     'google': {
         'APP': {
-            'client_id': os.getenv("GOOGLE_OAUTH_CLIENT_ID"),
-            'secret': os.getenv("GOOGLE_OAUTH_CLIENT_SECRET"),
+            'client_id': os.getenv("GOOGLE_OAUTH_CLIENT_ID", "").strip(),
+            'secret': os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "").strip(),
             'key': ''
         },
         'SCOPE': ['profile', 'email'],
@@ -128,8 +128,8 @@ SOCIALACCOUNT_PROVIDERS = {
     },
     'github': {
         'APP': {
-            'client_id': os.getenv("GITHUB_OAUTH_CLIENT_ID"),
-            'secret': os.getenv("GITHUB_OAUTH_CLIENT_SECRET"),
+            'client_id': os.getenv("GITHUB_OAUTH_CLIENT_ID", "").strip(),
+            'secret': os.getenv("GITHUB_OAUTH_CLIENT_SECRET", "").strip(),
             'key': ''
         },
         'SCOPE': ['user:email'],
